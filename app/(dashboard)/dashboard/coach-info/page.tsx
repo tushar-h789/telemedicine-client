@@ -1,6 +1,7 @@
 "use client";
 
 import { EllipsisVertical } from "lucide-react";
+import Image from "next/image";
 import React, { useEffect, useState } from "react";
 
 export default function CoachInfo() {
@@ -12,8 +13,12 @@ export default function CoachInfo() {
   useEffect(() => {
     const fetchCoaches = async () => {
       try {
-        const response = await fetch("http://localhost:8000/api/v1/coachesinfo");
+        const response = await fetch(
+          "http://localhost:8000/api/v1/coachesinfo"
+        );
         const data = await response.json();
+        console.log("data", data.coaches);
+
         setCoachesData(data.coaches);
       } catch (error) {
         console.error("Error fetching coaches:", error);
@@ -23,11 +28,10 @@ export default function CoachInfo() {
   }, []);
 
   const handleEdit = (coach) => {
-    setActiveDropdown(null); 
+    setActiveDropdown(null);
     setSelectedCoach(coach);
     setEditModalOpen(true);
   };
-  
 
   const handleInputChange = (e) => {
     setSelectedCoach({ ...selectedCoach, [e.target.name]: e.target.value });
@@ -35,23 +39,35 @@ export default function CoachInfo() {
 
   const handleSave = async () => {
     try {
+      const formData = new FormData();
+
+      // Add all coach data to formData
+      Object.keys(selectedCoach).forEach((key) => {
+        if (key === "image") {
+          // Skip if image is a URL string
+          if (selectedCoach[key] instanceof File) {
+            formData.append("image", selectedCoach[key]);
+          }
+        } else {
+          formData.append(key, selectedCoach[key]);
+        }
+      });
+
       const response = await fetch(
         `http://localhost:8000/api/v1/coachesinfo/${selectedCoach._id}`,
         {
           method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(selectedCoach),
+          body: formData, // Send as FormData instead of JSON
         }
       );
 
       if (response.ok) {
-        setCoachesData((prev) =>
-          prev.map((coach) =>
-            coach._id === selectedCoach._id ? selectedCoach : coach
-          )
+        // Refresh the coaches data after successful update
+        const updatedResponse = await fetch(
+          "http://localhost:8000/api/v1/coachesinfo"
         );
+        const updatedData = await updatedResponse.json();
+        setCoachesData(updatedData.coaches);
         setEditModalOpen(false);
       } else {
         console.error("Failed to update coach");
@@ -80,6 +96,14 @@ export default function CoachInfo() {
     }
   };
 
+  // Update handleInputChange for file input
+  const handleFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setSelectedCoach({ ...selectedCoach, image: file });
+    }
+  };
+
   return (
     <div className="p-6 max-w-6xl mx-auto">
       <h1 className="text-3xl font-bold mb-6">Coach Information</h1>
@@ -89,13 +113,28 @@ export default function CoachInfo() {
           <thead>
             <tr className="bg-gray-100">
               <th className="px-6 py-3 text-left text-sm font-semibold">No.</th>
+              <th className="px-6 py-3 text-left text-sm font-semibold">
+                Image
+              </th>
               <th className="px-6 py-3 text-left text-sm font-semibold">Age</th>
-              <th className="px-6 py-3 text-left text-sm font-semibold">Education</th>
-              <th className="px-6 py-3 text-left text-sm font-semibold">Experience</th>
-              <th className="px-6 py-3 text-left text-sm font-semibold">Languages</th>
-              <th className="px-6 py-3 text-left text-sm font-semibold">Location</th>
-              <th className="px-6 py-3 text-left text-sm font-semibold">Certificates</th>
-              <th className="px-6 py-3 text-left text-sm font-semibold">More</th>
+              <th className="px-6 py-3 text-left text-sm font-semibold">
+                Education
+              </th>
+              <th className="px-6 py-3 text-left text-sm font-semibold">
+                Experience
+              </th>
+              <th className="px-6 py-3 text-left text-sm font-semibold">
+                Languages
+              </th>
+              <th className="px-6 py-3 text-left text-sm font-semibold">
+                Location
+              </th>
+              <th className="px-6 py-3 text-left text-sm font-semibold">
+                Certificates
+              </th>
+              <th className="px-6 py-3 text-left text-sm font-semibold">
+                More
+              </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-200">
@@ -103,6 +142,21 @@ export default function CoachInfo() {
               coachesData.map((coach, index) => (
                 <tr key={coach._id} className="hover:bg-gray-50">
                   <td className="px-6 py-4 text-sm">{index + 1}</td>
+                  <td className="px-6 py-4 text-sm">
+                    {coach.image ? (
+                      <Image
+                        src={`http://localhost:8000${coach.image}`}
+                        width={100}
+                        height={100}
+                        alt={`Coach ${index + 1}`}
+                        className="w-12 h-12 rounded-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center">
+                        <span className="text-gray-500">No IMG</span>
+                      </div>
+                    )}
+                  </td>
                   <td className="px-6 py-4 text-sm">{coach.age}</td>
                   <td className="px-6 py-4 text-sm">{coach.education}</td>
                   <td className="px-6 py-4 text-sm">{coach.experience}</td>
@@ -116,7 +170,9 @@ export default function CoachInfo() {
                   <td className="px-6 py-4 text-sm relative dropdown-container">
                     <button
                       onClick={() =>
-                        setActiveDropdown(activeDropdown === coach._id ? null : coach._id)
+                        setActiveDropdown(
+                          activeDropdown === coach._id ? null : coach._id
+                        )
                       }
                       className="hover:bg-gray-100 p-1 rounded-full"
                     >
@@ -160,6 +216,24 @@ export default function CoachInfo() {
         <div className="fixed inset-0 flex items-center justify-center bg-black/30 bg-opacity-50">
           <div className="bg-white p-6 rounded-lg shadow-lg w-96">
             <h2 className="text-2xl font-semibold mb-4">Edit Coach</h2>
+
+            <label className="block text-sm font-medium">Image</label>
+            <input
+              type="file"
+              name="image"
+              accept="image/*"
+              onChange={handleFileChange}
+              className="w-full p-2 border rounded mb-3"
+            />
+            {selectedCoach.image && !(selectedCoach.image instanceof File) && (
+              <Image
+                src={`http://localhost:8000${selectedCoach.image}`}
+                width={100}
+                height={100}
+                alt="Preview"
+                className="w-20 h-20 rounded-full object-cover mb-3"
+              />
+            )}
 
             <label className="block text-sm font-medium">Age</label>
             <input

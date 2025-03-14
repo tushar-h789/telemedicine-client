@@ -20,6 +20,7 @@ export default function CoachInfoPage() {
   const [certificates, setCertificates] = useState<string[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const [selectedImage, setSelectedImage] = useState<File | null>(null);
 
   const languages = [
     "English",
@@ -92,32 +93,33 @@ export default function CoachInfoPage() {
     }
   };
 
-  // Add form submit handler
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      setSelectedImage(e.target.files[0]);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault(); // Prevent page reload
-    console.log("Form submitted with values:", {
-      age,
-      experience,
-      language,
-      education,
-      location,
-      certificates,
-    });
+    e.preventDefault();
+    
+    const formData = new FormData();
+    formData.append("age", age);
+    formData.append("experience", experience);
+    formData.append("education", education);
+    formData.append("location", location);
+    formData.append("language", JSON.stringify(language));
+    formData.append("certificates", JSON.stringify(certificates));
+    
+    if (selectedImage) {
+      formData.append("image", selectedImage);
+    }
+
     try {
       const response = await fetch("http://localhost:8000/api/v1/coachesinfo", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          age,
-          experience,
-          language,
-          education,
-          location,
-          certificates,
-        }),
+        body: formData,
       });
+      
       if (!response.ok) {
         throw new Error("Failed to create user");
       }
@@ -127,6 +129,25 @@ export default function CoachInfoPage() {
       console.log(error);
     }
   };
+
+  const imageUploadSection = `
+    <div>
+      <label className="block text-gray-600 mb-1 inter">Profile Image</label>
+      <div className="flex items-center border border-gray-300 rounded-lg px-3 py-2 bg-[rgba(230,237,237,0.5)]">
+        <input
+          type="file"
+          accept="image/*"
+          onChange={handleImageChange}
+          className="ml-2 flex-1 bg-transparent outline-none inter"
+        />
+      </div>
+      {selectedImage && (
+        <p className="mt-2 text-sm text-gray-600">
+          Selected: {selectedImage.name}
+        </p>
+      )}
+    </div>
+  `;
 
   return (
     <div className="max-w-[1200px] mx-auto sm:px-4">
@@ -331,6 +352,25 @@ export default function CoachInfoPage() {
                     <Paperclip size={16} />
                   </button>
                 </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4 md:mb-6">
+              <div>
+                <label className="block text-gray-600 mb-1 inter">Profile Image</label>
+                <div className="flex items-center border border-gray-300 rounded-lg px-3 py-2 bg-[rgba(230,237,237,0.5)]">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageChange}
+                    className="ml-2 flex-1 bg-transparent outline-none inter"
+                  />
+                </div>
+                {selectedImage && (
+                  <p className="mt-2 text-sm text-gray-600">
+                    Selected: {selectedImage.name}
+                  </p>
+                )}
               </div>
             </div>
 
