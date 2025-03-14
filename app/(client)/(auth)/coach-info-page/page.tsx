@@ -4,6 +4,7 @@ import { useState } from "react";
 import { BiUser, BiMap, BiBriefcase } from "react-icons/bi";
 import { Dialog } from "@headlessui/react";
 import { Paperclip } from "lucide-react";
+import toast, { Toaster } from "react-hot-toast";
 
 // import Image from 'next/image';
 // import logo from "./../../../../public/Logo.png";
@@ -101,7 +102,7 @@ export default function CoachInfoPage() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    
+
     const formData = new FormData();
     formData.append("age", age);
     formData.append("experience", experience);
@@ -109,7 +110,7 @@ export default function CoachInfoPage() {
     formData.append("location", location);
     formData.append("language", JSON.stringify(language));
     formData.append("certificates", JSON.stringify(certificates));
-    
+
     if (selectedImage) {
       formData.append("image", selectedImage);
     }
@@ -119,14 +120,16 @@ export default function CoachInfoPage() {
         method: "POST",
         body: formData,
       });
-      
+
       if (!response.ok) {
         throw new Error("Failed to create user");
       }
       const data = await response.json();
       console.log(data);
+      toast.success("Information submitted successfully!");
     } catch (error) {
       console.log(error);
+      toast.error("Failed to submit information. Please try again.");
     }
   };
 
@@ -151,6 +154,7 @@ export default function CoachInfoPage() {
 
   return (
     <div className="max-w-[1200px] mx-auto sm:px-4">
+      <Toaster position="top-center" />
       {/* <div className="header flex justify-between items-center py-4 border-b border-[#E6E6E6]">
                 <Image src={logo} alt="Logo" width={120} height={40} />
                 <div className="flex items-center space-x-2 cursor-pointer">
@@ -357,7 +361,9 @@ export default function CoachInfoPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4 md:mb-6">
               <div>
-                <label className="block text-gray-600 mb-1 inter">Profile Image</label>
+                <label className="block text-gray-600 mb-1 inter">
+                  Profile Image
+                </label>
                 <div className="flex items-center border border-gray-300 rounded-lg px-3 py-2 bg-[rgba(230,237,237,0.5)]">
                   <input
                     type="file"
@@ -377,7 +383,7 @@ export default function CoachInfoPage() {
             <div className="">
               <button
                 type="submit"
-                className="w-full mb-3.5 bg-[#FFF] rounded-[53px] border border-[#004D49] inter py-2  transition"
+                className="w-full mb-3.5 bg-[#FFF] rounded-[53px] border border-[#004D49] inter py-2  transition cursor-pointer hover:bg-green-800 hover:text-white"
               >
                 Next
               </button>
