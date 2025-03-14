@@ -1,0 +1,166 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=DM+Serif+Text&display=swap');
+
+@import "tailwindcss";
+
+
+/* Applying Inter font to .inter class */
+.inter {
+  font-family: 'Inter', sans-serif;
+}
+
+/* Applying DM Serif Text font to .dmSerif class */
+.dmSerif {
+  font-family: 'DM Serif Text', serif;
+}
+
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+
+@layer utilities {
+  
+   .transParent-bg {
+    border-radius: 21px;
+    background: rgba(255, 255, 255, 0.10);
+    backdrop-filter: blur(12.5px);
+
+  }
+  .bgBanner1 {
+    background: url("/public/landingBanner.png");
+  }
+  .bgBanner2 {
+    background: url("/public/homeBanner.png");
+  }
+  .coolinput {
+    display: flex;
+    flex-direction: column;
+
+  }
+  
+  .coolinput label.text {
+    font-size: 12px;
+    color: #A4A4A4;
+    font-weight: 500;
+    position: relative;
+    top: 0.5rem;
+    margin: 0 0 0 16px;
+    padding: 0 4px;
+    background: white;
+    width: fit-content;
+    letter-spacing: -.24px;
+    z-index: 20;
+  }
+  
+  .coolinput input[type="text"].input {
+    padding: 17px 20px;
+    border: 1px #DCE4E8 solid;
+    border-radius: 10px;
+    background: white;
+  }
+  
+  .coolinput input[type="text"].input:focus {
+    outline: none;
+  }  
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+  * {
+    scroll-behavior: smooth;
+  }
+
+  .time-scroll > div {
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* .time-scroll > div > div {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  } */
+
+  /* Performance optimization */
+  .will-change-scroll {
+    will-change: scroll-position;
+    -webkit-overflow-scrolling: touch;
+    transform: translateZ(0);
+    backface-visibility: hidden;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  
+  .time-scroll {
+    scroll-snap-type: y mandatory;
+  }
+  
+  .time-scroll > div > div {
+    scroll-snap-align: center;
+  }
+
+/* calendar */
+.calendar-container {
+  padding: 20px;
+}
+
+.event-content {
+  background-color: #f0f0f0; /* Light background for events */
+  border-radius: 5px;
+  padding: 5px;
+  text-align: center;
+}
+
+.fc-daygrid-day {
+  border: 1px solid #e0e0e0; /* Border for each day cell */
+}
+
+.fc-daygrid-day-number {
+  font-weight: bold; /* Bold day numbers */
+}
+
+.fc-toolbar-title {
+  font-size: 1.5rem; /* Title size */
+}
+
+
+
+/* .fc .fc-daygrid-day {
+  max-height: 100px !important;
+} */
+
+.fc .fc-daygrid-day-frame {
+  min-height: 140px !important;
+}
+
+.fc-daygrid-day-events {
+  margin-bottom: 0 !important;
+}
+
+.fc-event {
+  border: none !important;
+}
+.fc-h-event {
+  border: none !important;
+  background: transparent !important;
+}
+.fc-daygrid-event-harness {
+  margin-top: 2px !important;
+  margin-bottom: 2px !important;
+}
+
+
+
+
