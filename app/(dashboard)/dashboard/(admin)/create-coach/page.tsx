@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { format } from "date-fns";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -45,9 +45,21 @@ export default function CreateCoach() {
     },
   });
 
-  function onSubmit(values: any) {
+  const [isLoading, setIsLoading] = useState(false);
+
+  async function onSubmit(values) {
     console.log(values);
-    // Handle form submission logic here
+    setIsLoading(true);
+    const data = await fetch("http://localhost:8000/api/v1/coach", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(values),
+    });
+    const json = await data.json();
+    console.log("json", json);
+    setIsLoading(false);
   }
 
   return (
@@ -174,7 +186,7 @@ export default function CreateCoach() {
                             <SelectValue placeholder="Select rating" />
                           </SelectTrigger>
                         </FormControl>
-                        <SelectContent>
+                        <SelectContent className="bg-white">
                           <SelectItem value="topRated">Top Rated</SelectItem>
                           <SelectItem value="new">New</SelectItem>
                           <SelectItem value="popular">Popular</SelectItem>
@@ -212,7 +224,10 @@ export default function CreateCoach() {
                           </Button>
                         </FormControl>
                       </PopoverTrigger>
-                      <PopoverContent className="w-auto p-0" align="start">
+                      <PopoverContent
+                        className="w-auto p-0 bg-white"
+                        align="start"
+                      >
                         <Calendar
                           mode="single"
                           selected={field.value}
@@ -226,8 +241,12 @@ export default function CreateCoach() {
                 )}
               />
 
-              <Button type="submit" className="w-full">
-                Submit
+              <Button
+                type="submit"
+                className={`w-full ${isLoading ? "bg-gray-500" : "bg-green-800 text-white hover:bg-green-900 rounded-md py-2 px-4 cursor-pointer ease-in-out duration-300"}`}
+                disabled={isLoading}
+              >
+                {isLoading ? "Loading..." : "Submit"}
               </Button>
             </form>
           </Form>
