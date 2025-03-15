@@ -4,24 +4,27 @@ import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import { CoachProps } from "@/app/interface/coase";
 
-
 export const CoachCard: React.FC<CoachProps> = ({
+  
   name,
+  title,
   imageUrl,
   startingPrice,
   maxPrice,
   specialty,
   availability,
 }) => {
+  console.log("name", name);
+
   return (
     <div className="overflow-hidden h-full transition-all duration-200 hover:shadow-md group relative">
       <div className="relative w-full aspect-[4/3]">
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent z-[1]"></div>
         <Image
           src={imageUrl}
-          alt={`${name} - ${specialty}`}
+          alt={`${name} - ${title}`}
           className="object-cover object-center"
-          // sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+          fill
         />
         {availability && (
           <div className="absolute top-4 left-4">
