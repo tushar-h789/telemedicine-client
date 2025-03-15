@@ -124,6 +124,12 @@ export function Sidebar() {
       label: "Coach Info",
       roles: ["admin"],
     },
+    {
+      href: "/dashboard/support",
+      icon: <MessageSquare className="w-5 h-5" />,
+      label: "Support",
+      roles: ["admin"],
+    },
   ];
 
   return (

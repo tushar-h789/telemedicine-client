@@ -63,7 +63,7 @@ export default function Header() {
             <MdChat className="text-xl cursor-pointer" />
 
             {/* Wallet Display */}
-            <div className="bg-white px-4 py-1 rounded-md shadow-md text-black font-semibold">
+            <div className="px-4 py-1 rounded-md shadow-md text-black font-semibold">
               $500
             </div>
 

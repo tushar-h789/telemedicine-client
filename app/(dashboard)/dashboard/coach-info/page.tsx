@@ -2,13 +2,17 @@
 
 import { EllipsisVertical } from "lucide-react";
 import Image from "next/image";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 
 export default function CoachInfo() {
   const [coachesData, setCoachesData] = useState([]);
   const [activeDropdown, setActiveDropdown] = useState(null);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [selectedCoach, setSelectedCoach] = useState(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const dropdownRef = useRef(null);
+  const editModalRef = useRef(null);
+  const deleteModalRef = useRef(null);
 
   useEffect(() => {
     const fetchCoaches = async () => {
@@ -25,6 +29,34 @@ export default function CoachInfo() {
       }
     };
     fetchCoaches();
+  }, []);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      // Close dropdown if clicked outside
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setActiveDropdown(null);
+      }
+
+      // Close edit modal if clicked outside
+      if (
+        editModalRef.current &&
+        !editModalRef.current.contains(event.target)
+      ) {
+        setEditModalOpen(false);
+      }
+
+      // Close delete modal if clicked outside
+      if (
+        deleteModalRef.current &&
+        !deleteModalRef.current.contains(event.target)
+      ) {
+        setIsModalOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   const handleEdit = (coach) => {
@@ -162,11 +194,22 @@ export default function CoachInfo() {
                   <td className="px-6 py-4 text-sm">{coach.experience}</td>
                   <td className="px-6 py-4 text-sm">
                     {Array.isArray(coach.language)
-                      ? coach.language.join(", ")
-                      : coach.language}
+                      ? coach.language
+                          .map((lang) => lang.replace(/["\[\]]/g, ""))
+                          .join(", ")
+                      : coach.language.replace(/["\[\]]/g, "")}
                   </td>
+
                   <td className="px-6 py-4 text-sm">{coach.location}</td>
-                  <td className="px-6 py-4 text-sm">{coach.certification}</td>
+                  <td className="px-6 py-4 text-sm">
+                    {Array.isArray(coach.certification)
+                      ? coach.certification
+                          .map((certificate) =>
+                            certificate.replace(/["\[\]]/g, "")
+                          )
+                          .join(", ")
+                      : coach.certification.replace(/["\[\]]/g, "")}
+                  </td>
                   <td className="px-6 py-4 text-sm relative dropdown-container">
                     <button
                       onClick={() =>
@@ -180,7 +223,10 @@ export default function CoachInfo() {
                     </button>
 
                     {activeDropdown === coach._id && (
-                      <div className="absolute right-14 top-5 mt-2 w-48 rounded-md shadow-lg bg-white border border-gray-200 z-10">
+                      <div
+                        ref={dropdownRef}
+                        className="absolute right-14 top-5 mt-2 w-48 rounded-md shadow-lg bg-white border border-gray-200 z-10"
+                      >
                         <div className="py-1">
                           <button
                             onClick={() => handleEdit(coach)}
@@ -189,11 +235,50 @@ export default function CoachInfo() {
                             Edit
                           </button>
                           <button
-                            onClick={() => handleDelete(coach._id)}
+                            onClick={() => {
+                              setIsModalOpen(true);
+                              setSelectedCoach(coach);
+                            }}
                             className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-gray-100 cursor-pointer"
                           >
                             Delete
                           </button>
+                          {isModalOpen && (
+                            <div
+                              className="fixed inset-0 flex items-center justify-center bg-black/30 bg-opacity-50"
+                              onClick={(e) => {
+                                if (e.target === e.currentTarget) {
+                                  setIsModalOpen(false);
+                                }
+                              }}
+                            >
+                              <div
+                                ref={deleteModalRef}
+                                className="bg-white p-6 rounded-lg shadow-lg w-[500px]"
+                              >
+                                <h2 className="text-2xl font-semibold mb-4">
+                                  Delete Coach
+                                </h2>
+                                <p className="mb-4">
+                                  Are you sure you want to delete this coach?
+                                </p>
+                                <div className="flex justify-end gap-2">
+                                  <button
+                                    onClick={() => handleDelete(coach._id)}
+                                    className="bg-red-500 text-white px-4 py-2 rounded-md hover:bg-red-600 transition-colors duration-300 cursor-pointer"
+                                  >
+                                    Delete
+                                  </button>
+                                  <button
+                                    onClick={() => setIsModalOpen(false)}
+                                    className="bg-gray-300 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-400 transition-colors duration-300 cursor-pointer"
+                                  >
+                                    Cancel
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          )}
                         </div>
                       </div>
                     )}
@@ -213,8 +298,18 @@ export default function CoachInfo() {
 
       {/* Edit Modal */}
       {editModalOpen && selectedCoach && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black/30 bg-opacity-50">
-          <div className="bg-white p-6 rounded-lg shadow-lg w-96">
+        <div
+          className="fixed inset-0 flex items-center justify-center bg-black/30 bg-opacity-50"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setEditModalOpen(false);
+            }
+          }}
+        >
+          <div
+            ref={editModalRef}
+            className="bg-white p-6 rounded-lg shadow-lg w-96"
+          >
             <h2 className="text-2xl font-semibold mb-4">Edit Coach</h2>
 
             <label className="block text-sm font-medium">Image</label>

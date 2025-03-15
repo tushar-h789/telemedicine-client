@@ -1,20 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { BiUser, BiMap, BiBriefcase } from "react-icons/bi";
 import { Dialog } from "@headlessui/react";
-import { Paperclip } from "lucide-react";
+import { ChevronDown, Paperclip } from "lucide-react";
 import toast, { Toaster } from "react-hot-toast";
 
-// import Image from 'next/image';
-// import logo from "./../../../../public/Logo.png";
-// import profilePic from "./../../../../public/Ellipse.png";
-// import { FiChevronDown } from 'react-icons/fi';
+// Update the language interface
+interface Language {
+  name: string;
+  id: string;
+}
 
 export default function CoachInfoPage() {
   const [age, setAge] = useState("");
   const [experience, setExperience] = useState("");
-  const [language, setLanguage] = useState([]);
+  const [language, setLanguage] = useState<string[]>([]);
   const [education, setEducation] = useState("");
   const [location, setLocation] = useState("");
   const [certification, setCertification] = useState("");
@@ -22,27 +23,14 @@ export default function CoachInfoPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [languageList, setLanguageList] = useState<Language[]>([]);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const languages = [
-    "English",
-    "French",
-    "Mandarin Chinese",
-    "Japanese",
-    "German",
-    "Spanish",
-    "Italian",
-    "Russian",
-    "Arabic",
-    "Portuguese",
-  ];
 
-  const filteredLanguages = languages.filter((lang) =>
-    lang.toLowerCase().includes(search.toLowerCase())
-  );
 
   const handleAgeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setAge(e.target.value);
-    console.log("Age updated:", e.target.value);
+    setAge(e.target.value.trim()); // Trim extra spaces
   };
 
   const handleExperienceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -68,8 +56,8 @@ export default function CoachInfoPage() {
 
   const addCertificate = () => {
     if (certification.trim()) {
-      setCertificates([...certificates, certification.trim()]);
-      setCertification("");
+      setCertificates((prev) => [...prev, certification.trim()]);
+      setCertification(""); // Clear input field after adding
     }
   };
 
@@ -78,20 +66,9 @@ export default function CoachInfoPage() {
   };
 
   const toggleLanguage = (lang: string) => {
-    if (language.includes(lang as never)) {
-      const newLanguages = language.filter((l) => l !== lang);
-      setLanguage(newLanguages);
-      console.log(
-        "Language removed:",
-        lang,
-        "Current languages:",
-        newLanguages
-      );
-    } else {
-      const newLanguages = [...language, lang as never];
-      setLanguage(newLanguages);
-      console.log("Language added:", lang, "Current languages:", newLanguages);
-    }
+    setLanguage((prev) =>
+      prev.includes(lang) ? prev.filter((l) => l !== lang) : [...prev, lang]
+    );
   };
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -102,6 +79,7 @@ export default function CoachInfoPage() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setLoading(true);
 
     const formData = new FormData();
     formData.append("age", age);
@@ -109,10 +87,16 @@ export default function CoachInfoPage() {
     formData.append("education", education);
     formData.append("location", location);
     formData.append("language", JSON.stringify(language));
-    formData.append("certificates", JSON.stringify(certificates));
+
+    if (certificates.length > 0) {
+      formData.append("certification", JSON.stringify(certificates));
+    }
 
     if (selectedImage) {
+      console.log("Uploading Image:", selectedImage.name);
       formData.append("image", selectedImage);
+    } else {
+      console.log("No Image Selected");
     }
 
     try {
@@ -124,37 +108,45 @@ export default function CoachInfoPage() {
       if (!response.ok) {
         throw new Error("Failed to create user");
       }
+
       const data = await response.json();
-      console.log(data);
+      console.log("Response:", data);
       toast.success("Information submitted successfully!");
+
+      // Reset all form fields including file input
+      setAge("");
+      setExperience("");
+      setEducation("");
+      setLocation("");
+      setLanguage([]);
+      setCertification("");
+      setCertificates([]);
+      setSelectedImage(null);
+      setSearch("");
+      if (fileInputRef.current) {
+        fileInputRef.current.value = ""; // Clear the file input
+      }
     } catch (error) {
-      console.log(error);
+      console.log("Error:", error);
       toast.error("Failed to submit information. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
-  const imageUploadSection = `
-    <div>
-      <label className="block text-gray-600 mb-1 inter">Profile Image</label>
-      <div className="flex items-center border border-gray-300 rounded-lg px-3 py-2 bg-[rgba(230,237,237,0.5)]">
-        <input
-          type="file"
-          accept="image/*"
-          onChange={handleImageChange}
-          className="ml-2 flex-1 bg-transparent outline-none inter"
-        />
-      </div>
-      {selectedImage && (
-        <p className="mt-2 text-sm text-gray-600">
-          Selected: {selectedImage.name}
-        </p>
-      )}
-    </div>
-  `;
+  useEffect(() => {
+    const fetchLanguages = async () => {
+      const response = await fetch("http://localhost:8000/api/v1/alllanguage");
+      const data = await response.json();
+      console.log("Languages:", data.languages);
+      setLanguageList(data.languages);
+    };
+    fetchLanguages();
+  }, []);
 
   return (
     <div className="max-w-[1200px] mx-auto sm:px-4">
-      <Toaster position="top-center" />
+      <Toaster position="top-right" />
       {/* <div className="header flex justify-between items-center py-4 border-b border-[#E6E6E6]">
                 <Image src={logo} alt="Logo" width={120} height={40} />
                 <div className="flex items-center space-x-2 cursor-pointer">
@@ -246,10 +238,11 @@ export default function CoachInfoPage() {
                   <input
                     type="text"
                     placeholder="Select language"
-                    className="ml-2 flex-1 bg-transparent outline-none"
+                    className="flex-1 bg-transparent outline-none pr-8"
                     value={language.join(", ")}
                     readOnly
                   />
+                  <ChevronDown className="w-5 h-5 cursor-pointer" />
                 </div>
                 {/* Modal */}
                 <Dialog
@@ -261,6 +254,8 @@ export default function CoachInfoPage() {
                     <Dialog.Title className="text-lg font-semibold">
                       Select Language
                     </Dialog.Title>
+
+                    {/* Show selected languages */}
                     <div className="mt-2 flex flex-wrap gap-2">
                       {language.map((lang) => (
                         <span
@@ -268,33 +263,44 @@ export default function CoachInfoPage() {
                           className="px-3 py-1 bg-gray-200 rounded-md text-sm"
                         >
                           {lang}{" "}
-                          <button onClick={() => toggleLanguage(lang)}>
+                          <button
+                            onClick={() => toggleLanguage(lang)}
+                            className="ml-1 text-gray-600 hover:text-gray-800"
+                          >
                             ✕
                           </button>
                         </span>
                       ))}
                     </div>
+
+                    {/* Search input */}
                     <input
                       type="text"
-                      placeholder="Search"
+                      placeholder="Search languages"
                       className="w-full border p-2 mt-2 rounded-md"
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
                     />
+
+                    {/* Language list */}
                     <div className="max-h-40 overflow-y-auto mt-2">
-                      {filteredLanguages.map((lang) => (
-                        <div
-                          key={lang}
-                          className="flex items-center gap-2 py-1"
-                        >
-                          <input
-                            type="checkbox"
-                            checked={language.includes(lang as never)}
-                            onChange={() => toggleLanguage(lang)}
-                          />
-                          <span>{lang}</span>
-                        </div>
-                      ))}
+                      {languageList
+                        .filter((lang) =>
+                          lang.name.toLowerCase().includes(search.toLowerCase())
+                        )
+                        .map((lang) => (
+                          <div
+                            key={lang.id}
+                            className="flex items-center gap-2 py-1"
+                          >
+                            <input
+                              type="checkbox"
+                              checked={language.includes(lang.name)}
+                              onChange={() => toggleLanguage(lang.name)}
+                            />
+                            <span>{lang.name}</span>
+                          </div>
+                        ))}
                     </div>
                     <div className="flex justify-end mt-4">
                       <button
@@ -367,6 +373,7 @@ export default function CoachInfoPage() {
                 <div className="flex items-center border border-gray-300 rounded-lg px-3 py-2 bg-[rgba(230,237,237,0.5)]">
                   <input
                     type="file"
+                    ref={fileInputRef}
                     accept="image/*"
                     onChange={handleImageChange}
                     className="ml-2 flex-1 bg-transparent outline-none inter"
@@ -383,13 +390,16 @@ export default function CoachInfoPage() {
             <div className="">
               <button
                 type="submit"
-                className="w-full mb-3.5 bg-[#FFF] rounded-[53px] border border-[#004D49] inter py-2  transition cursor-pointer hover:bg-green-800 hover:text-white"
+                className={`w-full mb-3.5 bg-[#FFF] rounded-[53px] border border-[#004D49] inter py-2  transition cursor-pointer hover:bg-green-800 hover:text-white ease-in-out duration-300 ${
+                  loading ? "bg-gray-300 cursor-not-allowed" : ""
+                }`}
+                disabled={loading}
               >
-                Next
+                {loading ? "Loading..." : "Next"}
               </button>
               <button
                 type="button"
-                className="w-full bg-[#FFF] rounded-[53px] border border-[#fff] inter hover:border-[#004D49] py-2  transition"
+                className="w-full bg-[#FFF] rounded-[53px] border border-[#fff] inter hover:border-[#004D49] py-2  transition cursor-pointer hover:bg-green-800 hover:text-white ease-in-out duration-300 "
               >
                 Back
               </button>
