@@ -44,12 +44,12 @@ export interface CoachProps {
   name: string;
   title: string;
   imageUrl: StaticImageData;
-  startingPrice: number;
-  maxPrice: number;
-  specialty:
+  startPrice: number;
+  endPrice: number;
+  serviceType:
     | "Life Coach"
     | "Financial Coach"
     | "Wellness Coach"
     | "Nutrition Coach";
-  availability?: "Top Rated" | "New" | "Popular";
+    rating?: "Top Rated" | "New" | "Popular";
 }

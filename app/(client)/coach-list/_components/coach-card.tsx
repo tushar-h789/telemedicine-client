@@ -9,12 +9,11 @@ export const CoachCard: React.FC<CoachProps> = ({
   name,
   title,
   imageUrl,
-  startingPrice,
-  maxPrice,
-  specialty,
-  availability,
+  startPrice,
+  endPrice,
+  rating,
+  serviceType
 }) => {
-  console.log("name", name);
 
   return (
     <div className="overflow-hidden h-full transition-all duration-200 hover:shadow-md group relative">
@@ -26,24 +25,24 @@ export const CoachCard: React.FC<CoachProps> = ({
           className="object-cover object-center"
           fill
         />
-        {availability && (
+        {/* {availability && ( */}
           <div className="absolute top-4 left-4">
             <Badge
               variant="secondary"
               className="bg-white text-[#58545E] font-medium text-sm px-3 py-1 rounded-full"
             >
-              {availability}
+              {rating}
             </Badge>
           </div>
-        )}
+        {/* )} */}
       </div>
       <div className="p-4 absolute bottom-0 left-0 w-full z-10">
         <div className="space-y-2 text-white inter">
           <div className="text-sm font-normal inter leading-[22px]">
-            Starting from ${startingPrice} - ${maxPrice}
+            Starting from ${startPrice} - ${endPrice}
           </div>
           <h3 className="font-medium inter text-2xl ">{name}</h3>
-          <p className="text-base inter font-normal leading-7 ">{specialty}</p>
+          <p className="text-base inter font-normal leading-7 ">{serviceType}</p>
         </div>
       </div>
     </div>

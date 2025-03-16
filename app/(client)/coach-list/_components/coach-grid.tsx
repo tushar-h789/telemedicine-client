@@ -11,7 +11,7 @@ interface CoachGridProps {
 
 export const CoachGrid: React.FC<CoachGridProps> = ({ coaches }) => {
   const [currentPage, setCurrentPage] = React.useState(1);
-  const coachesPerPage = 18;
+  const coachesPerPage = 5;
   const totalPages = Math.ceil(coaches.length / coachesPerPage);
 
   const startIndex = (currentPage - 1) * coachesPerPage;
@@ -29,7 +29,7 @@ export const CoachGrid: React.FC<CoachGridProps> = ({ coaches }) => {
         {currentCoaches.map(
           (coach) => (
             console.log("coach", coach),
-            (<CoachCard key={coach.id} {...coach} />)
+            (<CoachCard key={coach._id} {...coach} />)
           )
         )}
       </div>
