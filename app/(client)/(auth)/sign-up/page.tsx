@@ -219,7 +219,7 @@ export default function SignUp() {
             <div className={`flex items-center bg-[rgba(230,237,237,0.5)] border ${errors.password ? 'border-red-500' : 'border-gray-200'} rounded-md px-3 py-2`}>
               <FiLock className="text-gray-500" />
               <input
-                type="password"
+                // type="password"
                 placeholder="At least 8 characters"
                 className="ml-2 flex-1 bg-transparent outline-none"
                 value={password}
@@ -237,7 +237,7 @@ export default function SignUp() {
             <div className={`flex items-center bg-[rgba(230,237,237,0.5)] border ${errors.confirmPassword ? 'border-red-500' : 'border-gray-200'} rounded-md px-3 py-2`}>
               <FiLock className="text-gray-500" />
               <input
-                type="password"
+                // type="password"
                 placeholder="At least 8 characters"
                 className="ml-2 flex-1 bg-transparent outline-none"
                 value={confirmPassword}
