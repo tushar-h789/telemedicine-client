@@ -30,6 +30,8 @@ import {
 } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useForm as useHookForm } from "react-hook-form";
+import Image from "next/image";
+import { Toaster, toast } from 'react-hot-toast';
 
 export default function CreateCoach() {
   const form = useHookForm({
@@ -42,28 +44,49 @@ export default function CreateCoach() {
       gender: "",
       rating: "",
       date: undefined,
+      image: null,
     },
   });
 
   const [isLoading, setIsLoading] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState("");
 
   async function onSubmit(values) {
-    console.log(values);
     setIsLoading(true);
-    const data = await fetch("http://localhost:8000/api/v1/coach", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(values),
+
+    const formData = new FormData();
+    Object.keys(values).forEach((key) => {
+      if (key === "image" && values[key]) {
+        formData.append("image", values[key]);
+      } else {
+        formData.append(key, values[key]);
+      }
     });
-    const json = await data.json();
-    console.log("json", json);
-    setIsLoading(false);
+
+    try {
+      const data = await fetch("http://localhost:8000/api/v1/coach", {
+        method: "POST",
+        body: formData,
+      });
+      const json = await data.json();
+      console.log("json", json);
+      
+      // Show success message and reset form
+      toast.success('Coach created successfully!');
+      form.reset();
+      setPreviewUrl('');
+      
+    } catch (error) {
+      console.error("Error:", error);
+      toast.error('Failed to create coach');
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   return (
     <div className="container mx-auto py-10">
+      <Toaster position="top-center" />
       <Card className="max-w-2xl mx-auto">
         <CardHeader>
           <CardTitle className="text-2xl font-bold text-center">
@@ -187,7 +210,7 @@ export default function CreateCoach() {
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent className="bg-white">
-                          <SelectItem value="topRated">Top Rated</SelectItem>
+                          <SelectItem value="Top Rated">Top Rated</SelectItem>
                           <SelectItem value="new">New</SelectItem>
                           <SelectItem value="popular">Popular</SelectItem>
                           <SelectItem value="regular">Regular</SelectItem>
@@ -241,9 +264,51 @@ export default function CreateCoach() {
                 )}
               />
 
+              <FormField
+                control={form.control}
+                name="image"
+                render={({ field: { value, onChange, ...field } }) => (
+                  <FormItem>
+                    <FormLabel>Profile Image</FormLabel>
+                    <FormControl>
+                      <div className="space-y-4">
+                        <Input
+                          type="file"
+                          accept="image/*"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) {
+                              onChange(file);
+                              setPreviewUrl(URL.createObjectURL(file));
+                            }
+                          }}
+                          {...field}
+                        />
+                        {previewUrl && (
+                          <div className="mt-2">
+                            <Image
+                              src={previewUrl}
+                              alt="Preview"
+                              width={150}
+                              height={150}
+                              className="rounded-md"
+                            />
+                          </div>
+                        )}
+                      </div>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
               <Button
                 type="submit"
-                className={`w-full ${isLoading ? "bg-gray-500" : "bg-green-800 text-white hover:bg-green-900 rounded-md py-2 px-4 cursor-pointer ease-in-out duration-300"}`}
+                className={`w-full ${
+                  isLoading
+                    ? "bg-gray-500"
+                    : "bg-green-800 text-white hover:bg-green-900 rounded-md py-2 px-4 cursor-pointer ease-in-out duration-300"
+                }`}
                 disabled={isLoading}
               >
                 {isLoading ? "Loading..." : "Submit"}

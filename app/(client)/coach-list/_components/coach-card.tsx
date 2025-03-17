@@ -7,8 +7,8 @@ import { CoachProps } from "@/app/interface/coase";
 export const CoachCard: React.FC<CoachProps> = ({
   
   name,
+  image,
   title,
-  imageUrl,
   startPrice,
   endPrice,
   rating,
@@ -20,7 +20,7 @@ export const CoachCard: React.FC<CoachProps> = ({
       <div className="relative w-full aspect-[4/3]">
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent z-[1]"></div>
         <Image
-          src={imageUrl}
+          src={`http://localhost:8000${image}`}
           alt={`${name} - ${title}`}
           className="object-cover object-center"
           fill
