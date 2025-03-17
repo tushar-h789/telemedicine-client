@@ -4,8 +4,12 @@ import { useState, useEffect } from 'react';
 import { FcGoogle } from 'react-icons/fc';
 import { FiLock } from 'react-icons/fi';
 import { AiOutlineMail } from 'react-icons/ai';
+import bcrypt from 'bcryptjs';
+import { useRouter } from 'next/navigation';  // Replace the existing Router import
 
 export default function SignUp() {
+  // Add router hook at the top of the component
+  const router = useRouter();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -93,23 +97,14 @@ export default function SignUp() {
     e.preventDefault();
     setIsSubmitting(true);
     
-    
-    // Log all form data to console
-    console.log("Form Data:", {
-      name,
-      phone,
-      email,
-      password,
-      confirmPassword
-    });
-    
-    // Validate form
     const isValid = validateForm();
     
     if (isValid) {
-     
       try {
-        const response = await fetch('http://localhost:8000/api/v1/users',{
+        const salt = await bcrypt.genSalt(10);
+        const hashedPassword = await bcrypt.hash(password, salt);
+        
+        const response = await fetch('http://localhost:8000/api/v1/users', {
           method: "POST",
           headers: {
             'Content-Type': 'application/json'
@@ -118,21 +113,24 @@ export default function SignUp() {
             name,
             phone,
             email,
-            password, 
-            confirmPassword
+            password: hashedPassword,
+            confirmPassword: hashedPassword
           })
-        })
-        if(!response.ok){
+        });
+
+        if(!response.ok) {
           throw new Error('Failed to create user');
         }
-        const data= await response.json();
+        const data = await response.json();
         console.log(data);
-        setFormSubmitted(true);
-        setIsSubmitting(false);
+        
+        // Use the router.push method to navigate
+        router.push(`/otp?email=${encodeURIComponent(email)}`);
+        
       } catch (error) {
         console.log(error);
+        setIsSubmitting(false);
       }
-      
     } else {
       console.log("Form validation failed", errors);
       setIsSubmitting(false);
