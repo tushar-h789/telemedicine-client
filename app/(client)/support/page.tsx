@@ -4,6 +4,9 @@ import React, { useState } from "react";
 import ShareBanner from "../about-us/_banner/ShareBanner";
 import bannerImage from "@/public/img/about/about.png";
 
+// First, import toast
+import { toast } from "react-hot-toast";
+
 export default function Support() {
   // Add form state and error state
   const [formData, setFormData] = useState({
@@ -96,6 +99,9 @@ export default function Support() {
       if (!response.ok) {
         throw new Error(`Server error: ${response.status}`);
       }
+      // Show success toast
+      toast.success("Message sent successfully!");
+      
       // Clear form
       setFormData({
         name: "",
@@ -103,8 +109,16 @@ export default function Support() {
         position: "",
         message: "",
       });
+      
+      setSubmitStatus({
+        success: true,
+        message: "Message sent successfully!"
+      });
     } catch (error) {
       console.error("Error:", error);
+      // Show error toast
+      toast.error("Failed to send message. Please try again later.");
+      
       setSubmitStatus({
         success: false,
         message: "Failed to send message. Please try again later.",

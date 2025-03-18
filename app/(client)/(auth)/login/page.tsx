@@ -23,10 +23,11 @@ export default function Login() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+
         },
         body: JSON.stringify({
           email,
-          password // Send plain password, backend will handle bcrypt comparison
+          password 
         }),
       });
 
@@ -60,7 +61,7 @@ export default function Login() {
     <div className='max-w-[1200px] mx-auto sm:px-4 '>
       <div className="flex flex-col min-h-[90vh] justify-between items-center text-left mt-10">
         <div className="bg-white shadow-md rounded-lg p-8 md:p-8 w-full max-w-md sm:max-w-lg lg:max-w-[1200px]">
-          <h2 className="text-[#004D49] text-[32px] dmSerif  md:text-[32px] font-normal leading-[130%] mb-2">
+          <h2 className="text-[#004D49] text-[32px] dmSerif  md:text-[32px] font-normal leading-[130%] mb-2 text-center font-">
             Seamless Access to Your Coaching Journey <span className="wave"></span>
           </h2>
           <p className="text-[#58545E] text-base inter md:text-lg font-normal leading-[180%] w-full sm:w-[60%] mb-6 md:mb-10">
@@ -123,7 +124,7 @@ export default function Login() {
             </button>
           </form>
           <p className="text-center mt-4 text-gray-600">
-            Don't have an account? <a href="/client/auth/sign-up" className="text-teal-600 hover:underline inter">Sign up</a>
+            Don't have an account? <a href="/sign-up" className="text-teal-600 hover:underline inter">Sign up</a>
           </p>
         </div>
         <div className="mt-6 md:mt-10 mb-10">
