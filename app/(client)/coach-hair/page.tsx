@@ -23,6 +23,7 @@ import profile from "@/public/img/profile-details/profile.png";
 import paymentCard from "@/public/card.png";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import Link from "next/link";
+import toast from "react-hot-toast";
 
 interface StepProps {
   number: string;
@@ -149,6 +150,52 @@ const CoachingBookingForm: React.FC = () => {
     }
   };
 
+  // Add this function before renderModalContent
+  const handleBookingSubmission = async () => {
+    try {
+      // Format the date to match required format
+      const formattedDate = formData.schedule instanceof Date 
+        ? formData.schedule.toLocaleDateString('en-US')
+        : new Date().toLocaleDateString('en-US');
+  
+      const bookingData = {
+        coachName: formData.name,
+        serviceDuration: formData.duration,
+        dateAndTime: formattedDate,
+        message: formData.message,
+        paymentOptions: formData.paymentMethod,
+        cardNumber: formData.cardNumber,
+        expirationDate: formData.expirationDate,
+        cvv: formData.cvv,
+        firstName: formData.firstName,
+        lastName: formData.lastName
+      };
+  
+      const response = await fetch('http://localhost:8000/api/v1/coachhair', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(bookingData),
+      });
+  
+      const data = await response.json();
+      console.log("data", data);
+      
+  
+      if (data.success) {
+        toast.success('Booking confirmed successfully!');
+        setCurrentStep(4);
+        setIsModalOpen(true);
+      } else {
+        throw new Error(data.message || 'Failed to confirm booking');
+      }
+    } catch (error) {
+      console.error('Booking error:', error);
+      toast.error('Failed to confirm booking. Please try again.');
+    }
+  };
+
   const renderModalContent = () => {
     switch (currentStep) {
       case 3:
@@ -174,7 +221,10 @@ const CoachingBookingForm: React.FC = () => {
                   <Button variant="custom" onClick={() => setCurrentStep(2)}>
                     Back
                   </Button>
-                  <Button variant="custom" onClick={() => setCurrentStep(4)}>
+                  <Button 
+                    variant="custom" 
+                    onClick={handleBookingSubmission}
+                  >
                     Confirm Payment
                   </Button>
                 </div>
@@ -376,11 +426,17 @@ const CoachingBookingForm: React.FC = () => {
                 <SelectTrigger className="w-full text-sm text-[#888888]">
                   <SelectValue placeholder="Credit & Debit Cards" />
                 </SelectTrigger>
+                // In the payment options SelectContent
                 <SelectContent className="bg-white">
                   <SelectItem value="card">
                     <div className="flex items-center gap-2 text-sm text-[#888888] ">
                       Credit & Debit Cards
                       <Image src={visaImg} alt="Visa" className="h-4" />
+                    </div>
+                  </SelectItem>
+                  <SelectItem value="paypal">
+                    <div className="flex items-center gap-2 text-sm text-[#888888] ">
+                      PayPal
                     </div>
                   </SelectItem>
                 </SelectContent>

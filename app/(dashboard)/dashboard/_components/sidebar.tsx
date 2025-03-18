@@ -136,6 +136,12 @@ export function Sidebar() {
       label: "Create Coach",
       roles: ["admin"],
     },
+    {
+      href: "/dashboard/coach-hair",
+      icon: <MessageSquare className="w-5 h-5" />,
+      label: "Coach Hair",
+      roles: ["admin"],
+    },
   ];
 
   return (
