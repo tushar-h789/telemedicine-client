@@ -118,17 +118,25 @@ export default function SignUp() {
           })
         });
 
-        if(!response.ok) {
+        const data = await response.json();
+        
+        if (!response.ok) {
+          // Set email error if email is already registered
+          if (data.message === "Email already registered") {
+            setErrors(prev => ({
+              ...prev,
+              email: "Email already registered"
+            }));
+            throw new Error(data.message);
+          }
           throw new Error('Failed to create user');
         }
-        const data = await response.json();
-        console.log(data);
-        
-        // Use the router.push method to navigate
+
+        // Success case remains the same
         router.push(`/otp?email=${encodeURIComponent(email)}`);
         
       } catch (error) {
-        console.log(error);
+        console.error("Error:", error);
         setIsSubmitting(false);
       }
     } else {
