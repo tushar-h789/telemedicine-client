@@ -157,6 +157,10 @@ export default function SignUp() {
     });
   }, [name, phone, email, password, confirmPassword, errors]);
 
+  const handleGoogleLogin = () => {
+    window.location.href = 'http://localhost:8000/api/v1/users/auth/google';
+  };
+
   return (
     <div className="max-w-[1200px] mx-auto bg-white rounded-lg shadow-md p-8 my-8">
       <h2 className="text-[#004D49] text-2xl font-medium mb-2">
@@ -274,10 +278,8 @@ export default function SignUp() {
           
           <button 
             type="button"
-            className="w-full flex items-center justify-center bg-gray-100 border border-gray-200 py-2 rounded-full"
-            onClick={() => {
-              console.log("Google Sign In Clicked");
-            }}
+            className="w-full flex items-center justify-center bg-gray-100 border border-gray-200 py-2 rounded-full cursor-pointer transition-colors hover:bg-gray-200" 
+            onClick={handleGoogleLogin}
           >
             <span className="mr-2">
               <FcGoogle />

@@ -53,8 +53,8 @@ export default function Login() {
   };
 
   const handleGoogleLogin = () => {
-    console.log('Google login clicked');
-    // Implement Google login logic here
+    // Redirect to Google OAuth route
+    window.location.href = 'http://localhost:8000/api/v1/users/auth/google';
   };
 
   return (
@@ -117,7 +117,7 @@ export default function Login() {
             </div>
             <button 
               type="button"
-              className="w-full flex items-center justify-center inter border border-gray-300 py-2 rounded-lg hover:bg-gray-200 transition"
+              className="w-full flex items-center justify-center inter border border-gray-300 py-2 rounded-lg hover:bg-gray-200 transition cursor-pointer"
               onClick={handleGoogleLogin}
             >
               <FcGoogle className="mr-2" /> Sign in with Google
