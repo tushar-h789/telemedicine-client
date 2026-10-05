@@ -1,0 +1,267 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=DM+Serif+Text&display=swap');
+
+@import "tailwindcss";
+
+
+/* Applying Inter font to .inter class */
+.inter {
+  font-family: 'Inter', sans-serif;
+}
+
+/* Applying DM Serif Text font to .dmSerif class */
+.dmSerif {
+  font-family: 'DM Serif Text', serif;
+}
+.baseColor {
+  background-color: #004d49;
+  color: white;
+}
+
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+@media (min-width: 1880px) {
+  .text-threexl-custom {
+    font-size: 72px;
+  }
+}
+
+@layer utilities {
+  
+   .transParent-bg {
+    border-radius: 21px;
+    background: rgba(255, 255, 255, 0.10);
+    backdrop-filter: blur(12.5px);
+
+  }
+  .bgBanner1 {
+    background: url("/public/landingBanner.png");
+  }
+  .bgBanner2 {
+    background: url("/public/homeBanner.png");
+  }
+  .coolinput {
+    display: flex;
+    flex-direction: column;
+
+  }
+  
+  .coolinput label.text {
+    font-size: 12px;
+    font-weight: 500;
+    position: relative;
+    top: 0.5rem;
+    margin: 0 0 0 16px;
+    padding: 0 4px;
+    background: white;
+    width: fit-content;
+    letter-spacing: -.24px;
+    z-index: 20;
+  }
+  
+  .coolinput input[type="text"].input,
+  .coolinput input[type="email"].input{
+    padding: 17px 20px;
+    border: 1px #DCE4E8 solid;
+    border-radius: 10px;
+    background: white;
+  }
+  
+  .coolinput input[type="text"].input:focus,
+.coolinput input[type="email"].input:focus {
+    outline: none;
+  }  
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+  * {
+    scroll-behavior: smooth;
+  }
+
+  .time-scroll > div {
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* .time-scroll > div > div {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  } */
+
+  /* Performance optimization */
+  .will-change-scroll {
+    will-change: scroll-position;
+    -webkit-overflow-scrolling: touch;
+    transform: translateZ(0);
+    backface-visibility: hidden;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  
+  .time-scroll {
+    scroll-snap-type: y mandatory;
+  }
+  
+  .time-scroll > div > div {
+    scroll-snap-align: center;
+  }
+
+/* calendar */
+
+.has-appointment {
+  position: relative;
+}
+
+.has-appointment::before,.past-appointment::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  transform: translateX(-50%);
+  width: 8px;
+  height: 8px;
+  background-color: rgb(233, 28, 28);
+  border-radius: 9999px;
+}
+.past-appointment::before{
+  background-color: rgba(0, 0, 0, 0.747)
+}
+
+.calendar-container {
+  padding: 20px;
+}
+
+.event-content {
+  background-color: #f0f0f0; /* Light background for events */
+  border-radius: 5px;
+  padding: 5px;
+  text-align: center;
+}
+
+.fc-daygrid-day {
+  border: 1px solid #e0e0e0; /* Border for each day cell */
+}
+
+.fc-daygrid-day-number {
+  font-weight: bold; /* Bold day numbers */
+}
+
+.fc-toolbar-title {
+  font-size: 1.5rem; /* Title size */
+}
+
+
+
+/* .fc .fc-daygrid-day {
+  max-height: 100px !important;
+} */
+
+.fc .fc-daygrid-day-frame {
+  min-height: 140px !important;
+}
+
+.fc-daygrid-day-events {
+  margin-bottom: 0 !important;
+}
+
+.fc-event {
+  border: none !important;
+}
+.fc-h-event {
+  border: none !important;
+  background: transparent !important;
+}
+.fc-daygrid-event-harness {
+  margin-top: 2px !important;
+  margin-bottom: 2px !important;
+}
+
+
+/* dashboard scrollbar on consumer/hired coach list  */
+
+.custom-scrollbar::-webkit-scrollbar {
+  height: 8px;
+
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: rgba(190, 235, 212, 0.418); 
+  border-radius: 8px;
+
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background-color: rgb(190, 235, 212); 
+  border-radius: 5px;
+  border: 1px solid #f1f1f1;
+ 
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8; 
+  margin-left: 12px;
+}
+
+/* styles/globals.css */
+.blog-content h1, 
+.blog-content h2, 
+.blog-content h3, 
+.blog-content h4, 
+.blog-content h5 {
+  font-weight: 500;
+  color: #222831;
+  line-height: 100%;
+  margin-top:24px
+}
+
+.blog-content h1 { font-size: 36px; }
+.blog-content h2 { font-size: 32px; }
+.blog-content h3 { font-size: 28px; }
+.blog-content h4 { font-size: 24px; }
+.blog-content h5 { font-size: 20px; }
+
+.blog-content p {
+  color: #4E535A;
+  font-size: 16px;
+  margin-top: 8px;
+}
+
+/* calender  */
+
+.fc-daygrid-day-top{
+  position: absolute;
+  top: 3;
+  right: 5;
+}
+
+
+/* ========== custom scrollbar */
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 8px;
+}
+
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background-color: #004d49be;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+  margin-left: 12px;
+}
